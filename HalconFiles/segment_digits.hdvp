@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hdevelop file_version="1.2" halcon_version="24.11.2.0">
+<procedure name="segment_digits">
+<interface>
+<io>
+<par name="Image" base_type="iconic" dimension="0"/>
+<par name="ROI" base_type="iconic" dimension="0"/>
+</io>
+<oo>
+<par name="DigitObjects" base_type="iconic" dimension="0"/>
+<par name="Images" base_type="iconic" dimension="0"/>
+</oo>
+<oc>
+<par name="Pointers" base_type="ctrl" dimension="0"/>
+</oc>
+</interface>
+<body>
+<l>rgb1_to_gray (Image, GrayImage)</l>
+<l>get_image_size (GrayImage, Width, Height)</l>
+<l>reduce_domain (GrayImage, ROI, ImageReduced)</l>
+<l>var_threshold (ImageReduced, Region, 35, 35, 0.2, 10, 'dark')</l>
+<l>connection (Region, ConnectedRegions)</l>
+<l>select_shape (ConnectedRegions, SelectedRegions, 'area', 'and', 150, 99999)</l>
+<l>sort_region (SelectedRegions, DigitObjects, 'first_point', 'true', 'column')</l>
+<l>count_obj (DigitObjects, Number)</l>
+<l>gen_image_const (ImageConst, 'byte', Width, Height)</l>
+<l>smallest_rectangle2 (DigitObjects, Rows, Columns, _, _, _)</l>
+<l>region_features (DigitObjects, 'width', Widths)</l>
+<l>region_features (DigitObjects, 'height', Heights)</l>
+<c></c>
+<l>gen_empty_obj (Images)</l>
+<l>Pointers := []</l>
+<l>for Index := 1 to Number by 1</l>
+<l>    select_obj (DigitObjects, ObjectSelected, Index)</l>
+<l>    paint_region (ObjectSelected, ImageConst, ImageResult, 255, 'fill')</l>
+<l>    if (Widths[Index-1] &gt; Heights[Index-1])</l>
+<l>        Size := Widths[Index-1]/2</l>
+<l>    else</l>
+<l>        Size := Heights[Index-1]/2</l>
+<l>    endif</l>
+<l>    gen_rectangle2 (Rectangle, Rows[Index-1], Columns[Index-1], 0, Size, Size)</l>
+<l>    reduce_domain (ImageResult, Rectangle, ImageReduced1)</l>
+<l>    crop_domain (ImageReduced1, ImagePart)</l>
+<l>    zoom_image_size (ImagePart, ImageZoom, 32, 32, 'constant')</l>
+<l>*     write_image (ImageZoom, 'png', 0, 'Images/' + Index + '.png')</l>
+<l>*     get_image_pointer1 (ImageZoom, Pointer, Type, W, H)</l>
+<l>*     Pointers := [Pointers, Pointer]</l>
+<l>    concat_obj (Images, ImageZoom, Images)</l>
+<l>endfor</l>
+<l>return ()</l>
+</body>
+<docu id="segment_digits">
+<parameters>
+<parameter id="DigitObjects"/>
+<parameter id="Image"/>
+<parameter id="Images"/>
+<parameter id="Pointers"/>
+<parameter id="ROI"/>
+</parameters>
+</docu>
+</procedure>
+</hdevelop>
